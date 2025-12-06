@@ -6,29 +6,36 @@ export const AuthContext = createContext();
 // Proveedor de autenticación
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
+  const [cargando, setCargando] = useState(true);
 
   // Verificar token al cargar la aplicación
   useEffect(() => {
     const token = localStorage.getItem("authToken");
     const emailGuardado = localStorage.getItem("authEmail");
+
     if (token) {
+      // Reconstruye el usuario desde el token
       const username = token.replace("fake-token-", "");
+
       setUsuario({
         nombre: username,
         email: emailGuardado || "",
       });
     }
+
+    setCargando(false);
   }, []);
 
   // Función para iniciar sesión
-  const iniciarSesion = (username) => {
+  const iniciarSesion = (username, emailIngresado) => {
     const token = `fake-token-${username}`;
-    localStorage.setItem("authToken", token);
 
-    const emailGuardado = localStorage.getItem("authEmail");
+    localStorage.setItem("authToken", token);
+    localStorage.setItem("authEmail", emailIngresado);
+
     setUsuario({
       nombre: username,
-      email: emailGuardado || "",
+      email: emailIngresado || "",
     });
   };
 
@@ -43,9 +50,9 @@ export function AuthProvider({ children }) {
     usuario,
     iniciarSesion,
     cerrarSesion,
-    isAuthenticated: !!usuario, // ← Propiedad computada
-    esAdmin: usuario?.nombre === 'admin', 
-
+    isAuthenticated: Boolean(usuario),
+    esAdmin: usuario?.nombre === "admin",
+    cargando,
   };
 
   return (

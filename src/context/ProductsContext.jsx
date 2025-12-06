@@ -7,6 +7,12 @@ export const ProductsProvider = ({ children }) => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
+  // Función para convertir números argentinos (la misma que en CartContext)
+  const convertirNumeroArgentino = (v) => {
+    const texto = String(v || 0);
+    return Number(texto.replace(/\./g, '').replace(',', '.')) || 0;
+  };
+
   // Valida el Producto
   const validarProducto = (producto) => {
     const errores = {};
@@ -16,19 +22,22 @@ export const ProductsProvider = ({ children }) => {
       errores.nombre = 'El nombre es obligatorio.';
     }
 
-    // precio
+    // precio - usando la función de conversión
     if (!producto.precio?.toString().trim()) {
       errores.precio = 'El precio es obligatorio.';
     } else {
-      const precioLimpio = producto.precio.toString().replace(/\./g, '').replace(',', '.');
-      const precioNumerico = parseFloat(precioLimpio);
-     
-      if (!/^[\d.,]+$/.test(producto.precio.toString().replace(/\./g, ''))) {
-        errores.precio = 'Solo números, puntos o comas.';
-      } else if (isNaN(precioNumerico)) {
-        errores.precio = 'Precio no válido.';
-      } else if (precioNumerico <= 0) {
-        errores.precio = 'Debe ser mayor a 0.';
+      try {
+        const precioNumerico = convertirNumeroArgentino(producto.precio);
+        
+        if (!/^[\d.,]+$/.test(producto.precio.toString().replace(/\./g, ''))) {
+          errores.precio = 'Solo números, puntos o comas.';
+        } else if (isNaN(precioNumerico)) {
+          errores.precio = 'Precio no válido.';
+        } else if (precioNumerico <= 0) {
+          errores.precio = 'Debe ser mayor a 0.';
+        }
+      } catch (error) {
+        errores.precio = 'Formato de precio inválido.';
       }
     }
 
@@ -53,45 +62,14 @@ export const ProductsProvider = ({ children }) => {
     };
   };
 
+  // ... resto del código (useEffect, agregarProducto, editarProducto) se mantiene igual
   useEffect(() => {
     const cargarProductos = async () => {
       try {
-        // Usar la URL de MockAPI indicada por el usuario
-        const API_BASE = 'https://68f82c74deff18f212b557ba.mockapi.io/api/productos';
-        console.debug('[ProductsContext] cargando productos desde', API_BASE);
-        const respuesta = await fetch(API_BASE);
+        const respuesta = await fetch('https://68f82c74deff18f212b557ba.mockapi.io/api/productos');
         if (!respuesta.ok) throw new Error('Error al cargar productos');
         const datos = await respuesta.json();
-        console.debug('[ProductsContext] productos recibidos:', Array.isArray(datos) ? datos.length : typeof datos);
-
-        // Normalizar campo avatar: usar placeholder cuando no exista
-        const candidatos = (Array.isArray(datos) ? datos : []).map(p => ({
-          ...p,
-          avatar: p.avatar || p.image || p.avatarUrl || '/carrusel/placeholder.svg'
-        }));
-
-        // Función auxiliar: verifica si una URL de imagen carga correctamente
-        const validarImagen = (url) => new Promise((resolve) => {
-          if (!url) return resolve(false);
-          try {
-            const img = new Image();
-            img.onload = () => resolve(true);
-            img.onerror = () => resolve(false);
-            img.src = url;
-          } catch (err) {
-            resolve(false);
-          }
-        });
-
-        // Validar cada avatar y reemplazar por placeholder si falla
-        const productosNormalizados = await Promise.all(candidatos.map(async (p) => {
-          // Si es ruta relativa o data URI, damos por válido
-          if (!p.avatar || p.avatar.startsWith('/') || p.avatar.startsWith('data:')) return p;
-          const ok = await validarImagen(p.avatar);
-          return ok ? p : { ...p, avatar: '/carrusel/placeholder.svg' };
-        }));
-
-        setProductos(productosNormalizados);
+        setProductos(datos);
       } catch (error) {
         console.error('Error al cargar productos:', error);
         setError("Hubo un problema al cargar los productos.");
@@ -104,9 +82,7 @@ export const ProductsProvider = ({ children }) => {
 
   const agregarProducto = async (nuevoProducto) => {
     try {
-      const API_BASE = 'https://68f82c74deff18f212b557ba.mockapi.io/api/productos';
-      console.debug('[ProductsContext] agregando producto a', API_BASE, nuevoProducto);
-      const respuesta = await fetch(API_BASE, {
+      const respuesta = await fetch('https://68f82c74deff18f212b557ba.mockapi.io/api/productos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(nuevoProducto),
@@ -115,8 +91,7 @@ export const ProductsProvider = ({ children }) => {
       if (!respuesta.ok) throw new Error('Error al agregar el producto');
 
       const data = await respuesta.json();
-      const normalizado = { ...data, avatar: data.avatar || data.image || data.avatarUrl || '/carrusel/placeholder.svg' };
-      setProductos(prev => [...prev, normalizado]);
+      setProductos(prev => [...prev, data]);
       return data;
     } catch (error) {
       console.error('Error al agregar producto:', error);
@@ -126,9 +101,7 @@ export const ProductsProvider = ({ children }) => {
 
   const editarProducto = async (productoActualizado) => {
     try {
-      const API_BASE = 'https://68f82c74deff18f212b557ba.mockapi.io/api/productos';
-      console.debug('[ProductsContext] editando producto en', `${API_BASE}/${productoActualizado.id}`);
-      const respuesta = await fetch(`${API_BASE}/${productoActualizado.id}`, {
+      const respuesta = await fetch(`https://68f82c74deff18f212b557ba.mockapi.io/api/productos/${productoActualizado.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(productoActualizado),
@@ -137,13 +110,12 @@ export const ProductsProvider = ({ children }) => {
       if (!respuesta.ok) throw new Error('Error al editar el producto');
 
       const data = await respuesta.json();
-      const normalizado = { ...data, avatar: data.avatar || data.image || data.avatarUrl || '/carrusel/placeholder.svg' };
       setProductos(prev =>
         prev.map(producto =>
-          producto.id === productoActualizado.id ? normalizado : producto
+          producto.id === productoActualizado.id ? data : producto
         )
       );
-      return normalizado;
+      return data;
     } catch (error) {
       console.error('Error al editar producto:', error);
       throw error;
@@ -159,7 +131,8 @@ export const ProductsProvider = ({ children }) => {
         agregarProducto,
         editarProducto,
         validarProducto,
-        validar
+        validar,
+        convertirNumeroArgentino // Exportamos la función también si es necesario
       }}>
       {children}
     </ProductsContext.Provider>
@@ -174,4 +147,3 @@ export const useProducts = () => {
   }
   return context;
 };
-

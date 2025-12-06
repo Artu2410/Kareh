@@ -14,23 +14,28 @@ export default function IniciarSesion() {
     e.preventDefault();
     setError("");
 
-    if (!formulario.nombre || !formulario.email) {
+    const { nombre, email } = formulario;
+
+    // Validación simple
+    if (!nombre || !email) {
       setError("Completa nombre y correo electrónico");
       return;
     }
 
-    // Credenciales admin
-    if (formulario.nombre === "admin" && formulario.email === "1234@admin") {
-      localStorage.setItem("authEmail", formulario.email);
-      iniciarSesion("admin");
+    // Guardar email siempre
+    localStorage.setItem("authEmail", email);
+
+    // Login admin
+    if (nombre === "admin" && email === "1234@admin") {
+      iniciarSesion("admin", email);
       navigate("/dashboard");
       return;
     }
 
     // Usuario normal
-    localStorage.setItem("authEmail", formulario.email);
-    iniciarSesion(formulario.nombre);
+    iniciarSesion(nombre, email);
 
+    // Si venía desde el carrito → ir al pago
     if (ubicacion.state?.carrito) {
       navigate("/pagar", { state: { carrito: ubicacion.state.carrito } });
     } else {
@@ -45,7 +50,7 @@ export default function IniciarSesion() {
           <h3 className="card-title mb-3">Iniciar sesión</h3>
           <p className="text-muted" style={{ fontSize: 14 }}>Ingresa tu nombre y correo para continuar.</p>
 
-          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+          {error && <div className="alert alert-danger">{error}</div>}
 
           <form onSubmit={manejarEnvio}>
             <div className="mb-3">

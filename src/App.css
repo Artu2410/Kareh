@@ -1,78 +1,76 @@
-/* Carousel responsive image sizing */
-.carousel-image {
-	height: 70vh;
-	object-fit: cover;
+/* ============================
+   HERO SECTION
+   ============================ */
+
+.hero-section {
+  width: 100%;
+  height: 70vh;
+  position: relative;
+  overflow: hidden;
 }
 
-/* Caption adjustments for readability */
-.carousel-caption h1 {
-	text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* Tablets */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(0, 0, 0, 0.45),
+    rgba(0, 0, 0, 0.15)
+  );
+}
+
+.hero-content {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 1rem;
+}
+
+.hero-content h1 {
+  font-size: 3rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.hero-content p {
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+  max-width: 700px;
+}
+
+/* Responsive */
 @media (max-width: 991.98px) {
-	.carousel-image {
-		height: 50vh;
-	}
-	.carousel-caption h1 {
-		font-size: 1.75rem;
-	}
+  .hero-section { height: 50vh; }
+  .hero-content h1 { font-size: 2.2rem; }
 }
 
-/* Mobile phones */
 @media (max-width: 575.98px) {
-	.carousel-image {
-		height: 40vh;
-	}
-	.carousel-caption {
-		bottom: 15%;
-		padding: 0 1rem;
-	}
-	.carousel-caption h1 {
-		font-size: 1.25rem;
-	}
-	.carousel-caption p {
-		font-size: 0.95rem;
-	}
+  .hero-section { height: 45vh; }
+  .hero-content h1 { font-size: 1.7rem; }
+  .hero-content p { font-size: 1rem; }
 }
 
-/* Product card minor polish to match palette */
+/* Card general */
 .card {
 	border-radius: 10px;
-}
-
-/* Image box: fixed aspect ratio for product cards */
-.image-box {
-	width: 100%;
-	aspect-ratio: 16 / 9;
-	overflow: hidden;
-	border-top-left-radius: 10px;
-	border-top-right-radius: 10px;
-	background-color: #f8f9fa; /* fallback color */
-	background-position: center;
-	background-repeat: no-repeat;
-	background-size: cover; /* crop consistently */
-	display: block;
-}
-
-/* Product image element: use object-fit to crop and keep aspect ratio */
-.product-image {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    display: block;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    background-color: #f8f9fa;
-}
-
-/* Make card clip image corners and keep a tidy layout */
-.card {
-	overflow: hidden;
+	border: 1px solid rgba(0,0,0,0.06);
+	box-shadow: 0 6px 18px rgba(10,20,20,0.04);
+	overflow: hidden;        /* recorta esquinas */
 	display: flex;
 	flex-direction: column;
 }
 
+/* Mantener altura pareja */
 .card-body {
 	display: flex;
 	flex-direction: column;
@@ -84,27 +82,36 @@
 	line-height: 1.1;
 }
 
-/* Keep descriptions limited so cards align */
+/* Limitar descripción */
 .card-text {
 	max-height: 4.6rem;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
-/* Buttons area fixed at bottom so cards keep same height */
+/* Botones siempre abajo */
 .card .actions {
 	margin-top: auto;
 }
 
-/* Image wrapper and placeholder for smooth loading */
-.image-wrapper{
+
+
+/* ============================
+   PRODUCT IMAGE HANDLING
+   ============================ */
+
+/* Wrapper con aspecto fijo */
+.image-wrapper {
 	position: relative;
 	width: 100%;
-	aspect-ratio: 16 / 9;
+	aspect-ratio: 16/9;
 	overflow: hidden;
+	border-top-left-radius: 10px;
+	border-top-right-radius: 10px;
 }
 
-.image-placeholder{
+/* Placeholder shimmer */
+.image-placeholder {
 	position: absolute;
 	inset: 0;
 	background: linear-gradient(90deg, #f0f4f3 0%, #e9efee 50%, #f0f4f3 100%);
@@ -112,54 +119,27 @@
 	animation: shimmer 1.2s linear infinite;
 }
 
-.image-placeholder.hidden{
+.image-placeholder.hidden {
 	display: none;
 }
 
-.product-image{
+/* Imagen real */
+.product-image {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	display: block;
 	opacity: 0;
-	transition: opacity 300ms ease-in-out, transform 300ms ease;
+	transition: opacity 300ms ease-in-out;
+	border-top-left-radius: 10px;
+	border-top-right-radius: 10px;
 }
 
-.product-image.loaded{
+.product-image.loaded {
 	opacity: 1;
 }
 
-@keyframes shimmer{
-	0%{ background-position: -200% 0; }
-	100%{ background-position: 200% 0; }
+/* Animación */
+@keyframes shimmer {
+	0% { background-position: -200% 0; }
+	100% { background-position: 200% 0; }
 }
-
-/* show light border and subtle shadow for a neat thumbnail */
-.card {
-	border: 1px solid rgba(0,0,0,0.06);
-	box-shadow: 0 6px 18px rgba(10,20,20,0.04);
-}
-
-/* Ensure carousel images fully cover their area and resize responsively */
-.carousel .carousel-inner,
-.carousel .carousel-item,
-.carousel .carousel-item img {
-	height: 70vh;
-}
-
-@media (max-width: 991.98px) {
-	.carousel .carousel-inner,
-	.carousel .carousel-item,
-	.carousel .carousel-item img {
-		height: 50vh;
-	}
-}
-
-@media (max-width: 575.98px) {
-	.carousel .carousel-inner,
-	.carousel .carousel-item,
-	.carousel .carousel-item img {
-		height: 40vh;
-	}
-}
-

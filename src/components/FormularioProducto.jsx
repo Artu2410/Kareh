@@ -6,14 +6,10 @@ function FormularioProducto() {
   const navigate = useNavigate();
   const location = useLocation();
   const { agregarProducto, editarProducto, validar } = useProducts();
- 
-  // Obtener el producto pasado por el state
+
   const productoRecibido = location.state?.producto;
- 
-  // Determina el modo
   const modo = productoRecibido ? "editar" : "agregar";
- 
-  // Estados del componente
+
   const [producto, setProducto] = useState({
     id: '',
     nombre: '',
@@ -22,40 +18,35 @@ function FormularioProducto() {
     categoria: '',
     avatar: ''
   });
- 
+
   const [errores, setErrores] = useState({});
   const [cargando, setCargando] = useState(false);
 
-  // Cargar datos del producto si estamos en modo editar
   useEffect(() => {
     if (modo === "editar" && productoRecibido) {
       setProducto({
-        id: productoRecibido.id || '',
-        nombre: productoRecibido.nombre || '',
-        precio: productoRecibido.precio || '',
-        descripcion: productoRecibido.descripcion || '',
-        categoria: productoRecibido.categoria || '',
-        avatar: productoRecibido.avatar || ''
+        id: productoRecibido.id,
+        nombre: productoRecibido.nombre,
+        precio: productoRecibido.precio,
+        descripcion: productoRecibido.descripcion,
+        categoria: productoRecibido.categoria,
+        avatar: productoRecibido.avatar
       });
     }
   }, [modo, productoRecibido]);
 
-  // f(x) manejarCambios | inputs
   const manejarCambio = (e) => {
     const { name, value } = e.target;
-   
-    // Valida longitud max. descripción
-    if (name === 'descripcion' && value.length > 200) return;
-   
+
+    if (name === "descripcion" && value.length > 200) return;
+
     setProducto(prev => ({ ...prev, [name]: value }));
-   
-    // Limpiar error del campo si existe
+
     if (errores[name]) {
-      setErrores(prev => ({ ...prev, [name]: '' }));
+      setErrores(prev => ({ ...prev, [name]: "" }));
     }
   };
 
-  // f(x) validarFormulario - ahora usa la validación del contexto
   const validarFormulario = () => {
     const resultado = validar(producto);
     setErrores(resultado.errores);
@@ -64,239 +55,235 @@ function FormularioProducto() {
 
   const manejarEnvio = async (e) => {
     e.preventDefault();
-   
-    // Valida antes de enviar usando el contexto
     if (!validarFormulario()) return;
 
     setCargando(true);
+
     try {
-      const productoEnviar = {
-        ...producto,
-        precio: producto.precio.toString().replace(',', '.')
-      };
+      const prodEnviar = { ...producto };
 
       if (modo === "agregar") {
-        // Usar el contexto para agregar producto
-        const nuevoProducto = await agregarProducto(productoEnviar);
-        alert(`Producto "${nuevoProducto.nombre}" agregado correctamente con ID: ${nuevoProducto.id}`);
-       
-        // Limpiar formulario después del éxito
-        setProducto({
-          id: '',
-          nombre: '',
-          precio: '',
-          descripcion: '',
-          categoria: '',
-          avatar: ''
-        });
+        const nuevo = await agregarProducto(prodEnviar);
+        alert(`Producto "${nuevo.nombre}" agregado correctamente`);
 
-        setTimeout(() => {
-          navigate('/productos');
-        }, 100);
+        navigate("/productos");
 
       } else {
-        // Usar el contexto para editar producto
-        await editarProducto(productoEnviar);
-        alert('Producto actualizado correctamente');
-
-        setTimeout(() => {
-          navigate('/productos');
-        }, 100);
+        await editarProducto(prodEnviar);
+        alert("Producto actualizado correctamente");
+        navigate("/productos");
       }
-     
-      setErrores({});
-     
+
     } catch (error) {
-      alert(`Hubo un problema al ${modo === "editar" ? 'actualizar' : 'agregar'} el producto`);
-      console.error('Error:', error);
+      alert("Error al guardar el producto");
     } finally {
       setCargando(false);
     }
   };
 
   const cancelarEdicion = () => {
-    if (modo === "editar") {
-      alert('Edición cancelada');
-      navigate('/productos');
-    }
+    if (modo === "editar") navigate("/productos");
   };
 
-  // Renderizado del componente
   return (
-    <form onSubmit={manejarEnvio} style={{ maxWidth: '600px', margin: '0 auto', padding: '20px' }}>
-      <h2>{modo === "editar" ? 'Editar' : 'Agregar'} Producto</h2>
-     
-      {modo === "editar" && productoRecibido && (
-        <p style={{ color: '#666', fontStyle: 'italic' }}>
-          Editando: {productoRecibido.nombre} (ID: {productoRecibido.id})
-        </p>
+    <form onSubmit={manejarEnvio} style={styles.form}>
+      <h2 style={styles.titulo}>{modo === "editar" ? "Editar Producto" : "Agregar Producto"}</h2>
+
+      {modo === "editar" && (
+        <p style={styles.subtitulo}>Editando: <b>{producto.nombre}</b></p>
       )}
-     
+
       {/* Campo Nombre */}
-      <div style={{ marginBottom: '15px' }}>
-        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-          Nombre: *
-        </label>
+      <div style={styles.campo}>
+        <label style={styles.label}>Nombre *</label>
         <input
-          type="text"
           name="nombre"
           value={producto.nombre}
           onChange={manejarCambio}
           disabled={cargando}
-          style={{
-            width: '100%',
-            padding: '8px',
-            border: `1px solid ${errores.nombre ? 'red' : '#ccc'}`,
-            borderRadius: '4px'
-          }}
-          placeholder="Ingrese el nombre del producto"
+          style={{ ...styles.input, borderColor: errores.nombre ? "#ff6b6b" : "#cfeeee" }}
+          placeholder="Nombre del producto"
         />
-        {errores.nombre && <p style={{ color: 'red', margin: '5px 0', fontSize: '14px' }}>{errores.nombre}</p>}
+        {errores.nombre && <p style={styles.error}>{errores.nombre}</p>}
       </div>
 
       {/* Campo Precio */}
-      <div style={{ marginBottom: '15px' }}>
-        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-          Precio: *
-        </label>
+      <div style={styles.campo}>
+        <label style={styles.label}>Precio *</label>
         <input
-          type="text"
           name="precio"
           value={producto.precio}
           onChange={manejarCambio}
           disabled={cargando}
-          placeholder="Ej: 40.000"
-          inputMode="decimal"
-          style={{
-            width: '100%',
-            padding: '8px',
-            border: `1px solid ${errores.precio ? 'red' : '#ccc'}`,
-            borderRadius: '4px'
-          }}
+          style={{ ...styles.input, borderColor: errores.precio ? "#ff6b6b" : "#cfeeee" }}
+          placeholder="Ej: 40000"
         />
-        <div style={{ fontSize: '12px', color: '#666', marginTop: '5px' }}>
-          Formato argentino: punto para miles, sin decimales.
-        </div>
-        {errores.precio && <p style={{ color: 'red', margin: '5px 0', fontSize: '14px' }}>{errores.precio}</p>}
+        <span style={styles.info}>Formato argentino, sin decimales.</span>
+        {errores.precio && <p style={styles.error}>{errores.precio}</p>}
       </div>
 
-
-      {/* Campo Categoría */}
-      <div style={{ marginBottom: '15px' }}>
-        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-          Categoría:
-        </label>
+      {/* Categoría */}
+      <div style={styles.campo}>
+        <label style={styles.label}>Categoría</label>
         <input
-          type="text"
           name="categoria"
           value={producto.categoria}
           onChange={manejarCambio}
           disabled={cargando}
-          placeholder="Ej: Electrónica, Ropa, Hogar, etc."
-          style={{
-            width: '100%',
-            padding: '8px',
-            border: '1px solid #ccc',
-            borderRadius: '4px'
-          }}
+          style={styles.input}
+          placeholder="Electrónica, rehabilitación, etc."
         />
       </div>
 
-      {/* Campo Avatar URL */}
-      <div style={{ marginBottom: '15px' }}>
-        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-          Imagen (URL):
-        </label>
+      {/* Imagen URL */}
+      <div style={styles.campo}>
+        <label style={styles.label}>Imagen (URL)</label>
         <input
-          type="text"
           name="avatar"
           value={producto.avatar}
           onChange={manejarCambio}
           disabled={cargando}
-          placeholder="https://ejemplo.com/avatar.jpg"
-          style={{
-            width: '100%',
-            padding: '8px',
-            border: '1px solid #ccc',
-            borderRadius: '4px'
-          }}
+          style={styles.input}
+          placeholder="https://imagen.com/foto.jpg"
         />
       </div>
 
-      {/* Campo Descripción */}
-      <div style={{ marginBottom: '20px' }}>
-        <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
-          Descripción: *
-        </label>
+      {/* Vista previa */}
+      {producto.avatar && (
+        <img
+          src={producto.avatar}
+          alt="Vista previa"
+          style={styles.preview}
+        />
+      )}
+
+      {/* Descripción */}
+      <div style={styles.campo}>
+        <label style={styles.label}>Descripción *</label>
         <textarea
           name="descripcion"
           value={producto.descripcion}
           onChange={manejarCambio}
-          rows="4"
           disabled={cargando}
-          maxLength="200"
-          placeholder="Mínimo 10 caracteres, máximo 200 caracteres"
           style={{
-            width: '100%',
-            padding: '8px',
-            border: `1px solid ${errores.descripcion ? 'red' : '#ccc'}`,
-            borderRadius: '4px',
-            resize: 'vertical'
+            ...styles.textarea,
+            borderColor: errores.descripcion ? "#ff6b6b" : "#cfeeee"
           }}
+          placeholder="Ingrese una descripción (máximo 200 caracteres)"
         />
-        <div style={{
-          fontSize: '12px',
-          color: producto.descripcion.length > 200 ? 'red' : '#666',
-          marginTop: '5px'
-        }}>
-          {producto.descripcion.length}/200 caracteres
-        </div>
-        {errores.descripcion && (
-          <p style={{ color: 'red', margin: '5px 0', fontSize: '14px' }}>{errores.descripcion}</p>
-        )}
+        <span style={styles.info}>{producto.descripcion.length}/200</span>
+        {errores.descripcion && <p style={styles.error}>{errores.descripcion}</p>}
       </div>
 
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
+      {/* Botones */}
+      <div style={styles.botones}>
         <button
           type="submit"
           disabled={cargando}
-          style={{
-            flex: 1,
-            padding: '12px',
-            backgroundColor: cargando ? '#ccc' : 'darkolivegreen',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            fontSize: '16px',
-            cursor: cargando ? 'not-allowed' : 'pointer'
-          }}
+          style={styles.btnPrimario}
         >
           {cargando
-            ? (modo === "editar" ? 'Actualizando...' : 'Agregando...')
-            : (modo === "editar" ? 'Confirmar Cambios' : 'Agregar Producto')
-          }
+            ? (modo === "editar" ? "Actualizando..." : "Agregando...")
+            : (modo === "editar" ? "Guardar cambios" : "Agregar producto")}
         </button>
-       
+
         {modo === "editar" && (
-          <button
-            type="button"
-            onClick={cancelarEdicion}
-            style={{
-              flex: 1,
-              padding: '12px',
-              backgroundColor: '#6c757d',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer'
-            }}
-          >
+          <button type="button" onClick={cancelarEdicion} style={styles.btnSecundario}>
             Cancelar
           </button>
         )}
       </div>
-     
-      <p>(*) Campos obligatorios</p>
+
+      <p style={styles.requerido}>(* Campos obligatorios)</p>
     </form>
   );
-} export default FormularioProducto;
+}
+
+export default FormularioProducto;
+
+/* 🎨 ESTILOS KAREH */
+const styles = {
+  form: {
+    maxWidth: "600px",
+    margin: "40px auto",
+    padding: "25px",
+    background: "#f7ffff",
+    borderRadius: "14px",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.05)"
+  },
+  titulo: {
+    textAlign: "center",
+    fontSize: "26px",
+    color: "#4ecdc4",
+    marginBottom: "10px"
+  },
+  subtitulo: {
+    textAlign: "center",
+    color: "#555",
+    marginBottom: "20px"
+  },
+  campo: { marginBottom: "15px" },
+  label: {
+    fontWeight: "bold",
+    marginBottom: "6px",
+    display: "block",
+    color: "#333"
+  },
+  input: {
+    width: "100%",
+    padding: "10px",
+    borderRadius: "8px",
+    border: "1px solid #cfeeee",
+    background: "#ffffff",
+    fontSize: "15px"
+  },
+  textarea: {
+    width: "100%",
+    padding: "10px",
+    borderRadius: "8px",
+    border: "1px solid #cfeeee",
+    fontSize: "15px",
+    resize: "vertical",
+    minHeight: "90px"
+  },
+  preview: {
+    maxWidth: "180px",
+    margin: "10px auto",
+    display: "block",
+    borderRadius: "10px",
+    boxShadow: "0 3px 8px rgba(0,0,0,0.15)"
+  },
+  info: { fontSize: "12px", color: "#666" },
+  error: { color: "#ff6b6b", fontSize: "14px" },
+  botones: {
+    display: "flex",
+    gap: "10px",
+    marginTop: "20px"
+  },
+  btnPrimario: {
+    flex: 1,
+    padding: "12px",
+    backgroundColor: "#4ecdc4",
+    color: "white",
+    border: "none",
+    borderRadius: "8px",
+    fontSize: "16px",
+    cursor: "pointer"
+  },
+  btnSecundario: {
+    flex: 1,
+    padding: "12px",
+    backgroundColor: "#c4dfe6",
+    border: "none",
+    color: "#033e3e",
+    borderRadius: "8px",
+    cursor: "pointer",
+    fontSize: "16px"
+  },
+  requerido: {
+    marginTop: "10px",
+    textAlign: "center",
+    fontSize: "14px",
+    color: "#666"
+  }
+};

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuthContext } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -6,86 +6,155 @@ export default function Dashboard() {
   const { usuario, cerrarSesion } = useAuthContext();
   const navigate = useNavigate();
 
-  // Obtener el token actual
   const tokenActual = localStorage.getItem('authToken');
+  const [mostrarToken, setMostrarToken] = useState(false);
 
-  // Función para navegar al formulario de agregar producto
   const manejarAgregarProducto = () => {
     navigate('/formulario-producto');
   };
 
   return (
-    <div style={{ padding: '20px', minHeight: '60vh' }}>
-      <h1>Dashboard Administrativo</h1>
-      <div style={{ background: '#f5f5f5', padding: '20px', borderRadius: '8px' }}>
-        <p><strong>Sesión iniciada como: </strong> {usuario.nombre}</p>
-       
+    <div style={styles.dashboard}>
+      <h1 style={styles.titulo}>Panel Administrativo</h1>
+
+      <div style={styles.card}>
+
+        <p style={styles.sesion}>
+          <strong>Sesión iniciada como:</strong> {usuario.nombre}
+        </p>
+
         {/* TOKEN */}
-        <div style={{
-          background: '#e9ecef',
-          padding: '10px',
-          borderRadius: '4px',
-          margin: '10px 0',
-          fontSize: '14px',
-        }}>
+        <div style={styles.tokenBox}>
           <strong>Token de autenticación:</strong>
           <br />
-          <code>{tokenActual}</code>
+
+          {mostrarToken && <code>{tokenActual}</code>}
+
+          <button
+            style={styles.btnSm}
+            onClick={() => setMostrarToken(!mostrarToken)}
+          >
+            {mostrarToken ? "Ocultar" : "Mostrar"}
+          </button>
         </div>
 
-        {/* SECCIÓN DE ACCIONES ADMIN */}
-        <div style={{ margin: '20px 0' }}>
-          <h3>Acciones:</h3>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '10px' }}>
+        {/* ACCIONES */}
+        <div style={{ marginTop: "20px" }}>
+          <h3 style={styles.subtitulo}>Acciones</h3>
+
+          <div style={styles.botonesContainer}>
+            
             <button
               onClick={manejarAgregarProducto}
-              style={{
-                padding: '10px 20px',
-                background: '#28a745',
-                color: 'white',
-                textDecoration: 'none',
-                borderRadius: '4px',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'inline-block'
-              }}
+              style={styles.btnPrimary}
             >
-              Agregar Productos
+              ➕ Agregar Producto
             </button>
-           
-            <Link
-              to="/productos"
-              style={{
-                padding: '10px 20px',
-                background: '#17a2b8',
-                color: 'white',
-                textDecoration: 'none',
-                borderRadius: '4px',
-                display: 'inline-block'
-              }}
-            >
-              Ver / Editar / Eliminar Productos
+
+            <Link to="/productos" style={styles.btnSecondary}>
+              📦 Gestionar Productos
             </Link>
+
           </div>
         </div>
-        <hr></hr>
-       
-        {/* BOTÓN CERRAR SESIÓN */}
+
+        <hr style={{ margin: "25px 0" }} />
+
+        {/* CERRAR SESIÓN */}
         <button
           onClick={cerrarSesion}
-          style={{
-            padding: '10px 20px',
-            background: '#dc3545',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            marginTop: '10px'
-          }}
+          style={styles.btnLogout}
         >
-          Cerrar sesión
+          🚪 Cerrar sesión
         </button>
       </div>
     </div>
   );
 }
+
+/* 🎨 ESTILOS */
+const styles = {
+  dashboard: {
+    padding: "25px",
+    minHeight: "70vh",
+    background: "#f7ffff",
+  },
+
+  titulo: {
+    fontSize: "28px",
+    color: "#3d3d3d",
+    marginBottom: "20px",
+  },
+
+  card: {
+    background: "white",
+    padding: "25px",
+    borderRadius: "14px",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+    border: "1px solid #e9f1f2",
+  },
+
+  sesion: {
+    fontSize: "16px",
+    color: "#333",
+  },
+
+  tokenBox: {
+    background: "#e9f1f2",
+    padding: "12px",
+    borderRadius: "8px",
+    marginTop: "10px",
+    fontSize: "14px",
+  },
+
+  subtitulo: {
+    fontSize: "20px",
+    color: "#4ecdc4",
+  },
+
+  botonesContainer: {
+    display: "flex",
+    gap: "10px",
+    flexWrap: "wrap",
+    marginTop: "10px",
+  },
+
+  btnPrimary: {
+    padding: "10px 20px",
+    background: "#4ecdc4",
+    color: "white",
+    borderRadius: "6px",
+    border: "none",
+    cursor: "pointer",
+  },
+
+  btnSecondary: {
+    padding: "10px 20px",
+    background: "#a7ecee",
+    color: "#003b46",
+    borderRadius: "6px",
+    textDecoration: "none",
+    display: "inline-block",
+  },
+
+  btnLogout: {
+    padding: "10px 20px",
+    background: "#ff6b6b",
+    color: "white",
+    border: "none",
+    borderRadius: "6px",
+    cursor: "pointer",
+    fontWeight: "bold",
+  },
+
+  btnSm: {
+    marginTop: "8px",
+    padding: "5px 14px",
+    border: "none",
+    borderRadius: "6px",
+    background: "#4ecdc4",
+    color: "white",
+    cursor: "pointer",
+    fontSize: "12px",
+  }
+};

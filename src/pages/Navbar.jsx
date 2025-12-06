@@ -141,15 +141,16 @@ const NavLink = styled(Link)`
 // NavLink especial para admin
 const NavLinkAdmin = styled(Link)`
   color: #073b3b !important;
-  text-decoration: none;
+  text-decoration: none !important;
   padding: 0.5rem 1rem;
   font-weight: 600;
 
   &:hover {
-    color: #ffe082 !important; /* pastel amarillo para énfasis */
-    text-decoration: underline;
+    color: #ffe082 !important;
+    text-decoration: underline !important;
   }
 `;
+
 
 const Bienvenida = styled.span`
   color: #013232;

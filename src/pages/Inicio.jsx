@@ -1,134 +1,126 @@
-import React from 'react'
-import { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 
-const imagenes = [
-  {
-    id: 1,
-    src: "/carrusel/rehab1.jpg", 
-    alt: "Rehabilitacion 1"
-  },
-  {
-    id: 2,
-    src: "/carrusel/rehab2.jpg",  
-    alt: "Rehabilitacion 2"
-  },
-  {
-    id: 3,
-    src: "/carrusel/rehab3.jpg", 
-    alt: "Rehabilitacion 3"
-  }
-];
-
 export default function Inicio() {
-  const [index, setIndex] = useState(0);
-
-  // Para crossfade entre imágenes
-  const [prevIndex, setPrevIndex] = useState(null);
-  const [loaded, setLoaded] = useState(false);
-
-  // Precargar imágenes y marcar cuando estén listas
-  useEffect(() => {
-    let cargadas = 0;
-    imagenes.forEach((img) => {
-      const i = new Image();
-      i.src = img.src;
-      i.onload = () => {
-        cargadas += 1;
-        if (cargadas === imagenes.length) setLoaded(true);
-      };
-      i.onerror = () => {
-        cargadas += 1;
-        if (cargadas === imagenes.length) setLoaded(true);
-      };
-    });
-  }, []);
-
   return (
     <div className="container-fluid p-0">
-      
-      <section className="position-relative overflow-hidden" style={{ height: "70vh" }}>
-        <div id="carouselInicio" className="carousel slide carousel-fade h-100" data-bs-ride="carousel">
-          <div className="carousel-indicators">
-            {imagenes.map((img, i) => (
-              <button
-                key={img.id}
-                type="button"
-                data-bs-target="#carouselInicio"
-                data-bs-slide-to={i}
-                className={i === 0 ? 'active' : ''}
-                aria-current={i === 0 ? 'true' : undefined}
-                aria-label={`Slide ${i + 1}`}
-              />
-            ))}
-          </div>
 
-          <div className="carousel-inner h-100">
-            {imagenes.map((img, i) => (
-              <div key={img.id} className={`carousel-item h-100 ${i === 0 ? 'active' : ''}`}>
-                <img
-                  src={img.src}
-                  className="d-block w-100 carousel-image"
-                  alt={img.alt}
-                  loading="lazy"
-                  onError={(e) => { e.currentTarget.src = '/carrusel/placeholder.jpg'; }}
-                />
-                <div className="carousel-caption d-none d-md-block">
-                  <h1 className="display-4 fw-bold mb-3">Kareh: Tu Camino a la Recuperación</h1>
-                  <p className="lead">Centro integral de rehabilitación y productos ortopédicos de alta calidad.</p>
+      <section
+        className="position-relative overflow-hidden"
+        style={{ height: "75vh", backgroundColor: "#ADE8E6" }}
+      >
+        <img
+          src="/imagen/rehab1.png"
+          alt="Rehabilitación"
+          className="w-100 h-100"
+          style={{
+            objectFit: "cover",
+            filter: "brightness(75%)"
+          }}
+        />
+
+        {/* TEXTOS SOBRE LA IMAGEN */}
+        <div
+          className="position-absolute top-50 start-50 translate-middle text-center text-white"
+          style={{ width: "90%", maxWidth: "800px" }}
+        >
+          <h1
+            className="fw-bold"
+            style={{
+              fontSize: "3rem",
+              textShadow: "0 3px 6px rgba(0,0,0,0.45)"
+            }}
+          >
+            Recuperación a tu Ritmo
+          </h1>
+
+          <p
+            className="lead"
+            style={{
+              fontSize: "1.3rem",
+              textShadow: "0 2px 5px rgba(0,0,0,0.45)"
+            }}
+          >
+            Equipos y productos de rehabilitación con calidad profesional.
+          </p>
+
+          <Link
+            to="/productos"
+            className="btn mt-3 px-4 py-2 shadow"
+            style={{
+              backgroundColor: "#2EC4B6",
+              color: "white",
+              borderRadius: "8px",
+              fontWeight: "bold"
+            }}
+          >
+            Ver Productos
+          </Link>
+        </div>
+      </section>
+
+      {/* ---------------- SECCIÓN VALORES ---------------- */}
+      <section className="py-5" style={{ backgroundColor: "#F7FDFC" }}>
+        <div className="container text-center">
+
+          <h2 className="fw-bold mb-4" style={{ color: "#2EC4B6" }}>
+            Rehabilitación con Cercanía
+          </h2>
+
+          <p className="fs-5 text-muted mx-auto" style={{ maxWidth: "750px", color: "#6C757D" }}>
+            En <strong>Kareh</strong> ofrecemos una experiencia humana y profesional,
+            con productos diseñados para tu bienestar.
+          </p>
+
+          <div className="row mt-5 g-4">
+            {[
+              { icon: "🧡", titulo: "Calidez Humana" },
+              { icon: "💪", titulo: "Profesionales Expertos" },
+              { icon: "🛠️", titulo: "Equipamiento Seguro" },
+            ].map((item, i) => (
+              <div key={i} className="col-12 col-md-4">
+                <div
+                  className="p-4 h-100 shadow-sm rounded"
+                  style={{
+                    backgroundColor: "white",
+                    transition: "0.3s ease",
+                    borderLeft: "6px solid #2EC4B6"
+                  }}
+                >
+                  <p style={{ fontSize: "3rem", margin: 0 }}>{item.icon}</p>
+                  <h5 className="mt-3 fw-bold">{item.titulo}</h5>
                 </div>
               </div>
             ))}
           </div>
 
-          <button className="carousel-control-prev" type="button" data-bs-target="#carouselInicio" data-bs-slide="prev">
-            <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span className="visually-hidden">Anterior</span>
-          </button>
-          <button className="carousel-control-next" type="button" data-bs-target="#carouselInicio" data-bs-slide="next">
-            <span className="carousel-control-next-icon" aria-hidden="true"></span>
-            <span className="visually-hidden">Siguiente</span>
-          </button>
         </div>
       </section>
 
-      <section className="py-5 bg-gray-200">
+      {/* ---------------- CTA FINAL ---------------- */}
+      <section
+        className="text-white text-center py-5"
+        style={{ backgroundColor: "#2EC4B6" }}
+      >
         <div className="container">
-          <div className="row justify-content-center">
-            <div className="col-lg-10 text-center">
-              <h2 className="display-6 fw-bold mb-4 text-brand-secondary">
-                Recuperación Personalizada y Profesionalismo
-              </h2>
-              <p className="fs-5 text-gray-700">
-                En Kareh, combinamos tecnología avanzada con terapias humanas para ofrecer un plan de rehabilitación único. Nuestro compromiso es devolverte la movilidad y la calidad de vida que mereces.
-              </p>
-              <div className="d-flex justify-content-center mt-4">
-                  <div className="mx-4">
-                      <p className="h1 text-brand-primary">🧡</p>
-                      <p className="fw-bold">Atención Humana</p>
-                  </div>
-                   <div className="mx-4">
-                      <p className="h1 text-brand-primary">💪</p>
-                      <p className="fw-bold">Alta Experiencia</p>
-                  </div>
-                   <div className="mx-4">
-                      <p className="h1 text-brand-primary">🛠️</p>
-                      <p className="fw-bold">Equipamiento Moderno</p>
-                  </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      
-      <section className="bg-brand-secondary text-white py-5 text-center">
-        <div className="container">
-            <h2 className="display-5 fw-bold mb-3">¿Necesitas ayuda inmediata?</h2>
-            <p className="lead mb-4">Explora nuestro catálogo de productos ortopédicos y de apoyo para el hogar.</p>
+          <h2 className="fw-bold mb-3">¿Necesitás productos de rehabilitación?</h2>
+          <p className="lead">Explorá nuestro catálogo de ortopedia y kinesiología.</p>
+
+          <Link
+            to="/productos"
+            className="btn px-4 py-2 mt-3 shadow-sm"
+            style={{
+              backgroundColor: "white",
+              color: "#2EC4B6",
+              borderRadius: "8px",
+              fontWeight: "bold"
+            }}
+          >
+            Ver Catálogo
+          </Link>
         </div>
       </section>
 
     </div>
   );
 }
-
