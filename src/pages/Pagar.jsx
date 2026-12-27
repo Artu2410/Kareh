@@ -15,8 +15,6 @@ export default function Pagar() {
   } = useCartContext();
   const navigate = useNavigate();
 
-  const tokenActual = localStorage.getItem("authToken");
-
   // Función para finalizar compra
   const comprar = () => {
     alert("¡Compra realizada con éxito!");
@@ -31,19 +29,6 @@ export default function Pagar() {
         <h2>Hola {usuario.nombre}</h2>
         <p className="mb-2">Email: {usuario.email}</p>
 
-        {/* Estilo para el Token */}
-        <div
-          style={{
-            background: "#f0f0f0",
-            padding: "8px",
-            borderRadius: "4px",
-            margin: "10px 0",
-            fontSize: "12px",
-            wordBreak: "break-all",
-          }}
-        >
-          <strong>Token:</strong> {tokenActual}
-        </div>
         <button onClick={cerrarSesion} className="btn btn-secondary btn-sm">
           Cerrar sesión
         </button>

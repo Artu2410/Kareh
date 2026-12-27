@@ -1,26 +1,15 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useCartContext } from "../context/CartContext";
-import { useAuthContext } from "../context/AuthContext";
 import { useProducts } from "../context/ProductsContext";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 export default function Productos() {
   const { productos, cargando, error } = useProducts();
   const { agregarAlCarrito, formatearNumeroArgentino } = useCartContext(); 
-  const { esAdmin } = useAuthContext();
-  const navigate = useNavigate();
 
   const [busqueda, setBusqueda] = useState("");
   const [paginaActual, setPaginaActual] = useState(1); 
   const productosPorPagina = 3;
-
-  const manejarEliminar = (producto) => {
-    navigate('/eliminar-producto', { state: { producto } });
-  };
-
-  const manejarEditar = (producto) => {
-    navigate('/formulario-producto', { state: { producto } });
-  };
 
   const productosFiltrados = productos.filter((producto) =>
     producto.nombre.toLowerCase().includes(busqueda.toLowerCase()) || (producto.categoria && producto.categoria.toLowerCase().includes(busqueda.toLowerCase()))
@@ -114,25 +103,6 @@ export default function Productos() {
                       </button>
                     </div>
 
-                    {/* Botones de admin */}
-                    {esAdmin && (
-                      <div className="mt-3 pt-3 border-top">
-                        <div className="d-flex gap-2">
-                          <button
-                            onClick={() => manejarEditar(producto)}
-                            className="btn btn-light btn-sm flex-fill"
-                          >
-                            Editar
-                          </button>
-                          <button
-                            onClick={() => manejarEliminar(producto)}
-                            className="btn btn-light btn-sm flex-fill"
-                          >
-                            Eliminar
-                          </button>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>

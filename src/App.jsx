@@ -11,9 +11,6 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { ProductsProvider } from "./context/ProductsContext";
-import Dashboard from "./pages/Dashboard";
-import FormularioProducto from './components/FormularioProducto';
-import EliminarProducto from './components/EliminarProducto';
 import Layout from './components/Layout';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -42,29 +39,6 @@ function App() {
              
               {/* RUTA PROTEGIDA - para Usuarios */}
               <Route path="/pagar" element={<RutaProtegida><Pagar /></RutaProtegida>}/>
-             
-              {/* RUTA PROTEGIDA - para Admins */}
-              <Route path="/dashboard" element={<RutaProtegida soloAdmin={true}><Dashboard /></RutaProtegida>}/>
-             
-              {/* Ruta para formulario Agrega/Edita*/}
-              <Route
-                path="/formulario-producto"
-                element={
-                  <RutaProtegida>
-                    <FormularioProducto />
-                  </RutaProtegida>
-                }
-              />
-             
-              {/* Ruta para ELIMINAR producto */}
-              <Route
-                path="/eliminar-producto"
-                element={
-                  <RutaProtegida>
-                    <EliminarProducto />
-                  </RutaProtegida>
-                }
-              />
              
               {/* Redirección por defecto */}
               <Route path="*" element={<Navigate to="/" replace />} />

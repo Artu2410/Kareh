@@ -8,19 +8,14 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
 
-  // Verificar token al cargar la aplicación
+  // Recuperar al cliente al cargar la aplicación
   useEffect(() => {
-    const token = localStorage.getItem("authToken");
-    const emailGuardado = localStorage.getItem("authEmail");
+    // Solo recuerda nombre y correo para la compra; no es un inicio de sesión con permisos.
+    localStorage.removeItem("authToken"); // resto del panel de administrador eliminado
+    const nombre = localStorage.getItem("clienteNombre");
 
-    if (token) {
-      // Reconstruye el usuario desde el token
-      const username = token.replace("fake-token-", "");
-
-      setUsuario({
-        nombre: username,
-        email: emailGuardado || "",
-      });
+    if (nombre) {
+      setUsuario({ nombre, email: localStorage.getItem("authEmail") || "" });
     }
 
     setCargando(false);
@@ -28,9 +23,7 @@ export function AuthProvider({ children }) {
 
   // Función para iniciar sesión
   const iniciarSesion = (username, emailIngresado) => {
-    const token = `fake-token-${username}`;
-
-    localStorage.setItem("authToken", token);
+    localStorage.setItem("clienteNombre", username);
     localStorage.setItem("authEmail", emailIngresado);
 
     setUsuario({
@@ -41,7 +34,7 @@ export function AuthProvider({ children }) {
 
   // Función para cerrar sesión
   const cerrarSesion = () => {
-    localStorage.removeItem("authToken");
+    localStorage.removeItem("clienteNombre");
     localStorage.removeItem("authEmail");
     setUsuario(null);
   };
@@ -51,7 +44,6 @@ export function AuthProvider({ children }) {
     iniciarSesion,
     cerrarSesion,
     isAuthenticated: Boolean(usuario),
-    esAdmin: usuario?.nombre === "admin",
     cargando,
   };
 
