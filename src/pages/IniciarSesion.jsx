@@ -22,17 +22,6 @@ export default function IniciarSesion() {
       return;
     }
 
-    // Guardar email siempre
-    localStorage.setItem("authEmail", email);
-
-    // Login admin
-    if (nombre === "admin" && email === "1234@admin") {
-      iniciarSesion("admin", email);
-      navigate("/dashboard");
-      return;
-    }
-
-    // Usuario normal
     iniciarSesion(nombre, email);
 
     // Si venía desde el carrito → ir al pago
@@ -83,9 +72,6 @@ export default function IniciarSesion() {
             </div>
           </form>
 
-          <div className="mt-3 text-muted" style={{ fontSize: 13 }}>
-            <strong>Credenciales de prueba:</strong> admin / 1234@admin
-          </div>
         </div>
       </div>
     </div>

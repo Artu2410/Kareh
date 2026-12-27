@@ -50,11 +50,6 @@ function Navbar() {
               <li className="nav-item">
                 <NavLink to="/productos" className="nav-link">Productos</NavLink>
               </li>
-              {usuario?.nombre === "admin" && (
-                <li className="nav-item">
-                  <NavLink to="/formulario-producto" className="nav-link">Agregar Producto</NavLink>
-                </li>
-              )}
             </ul>
 
             <SeccionUsuario className="d-flex align-items-center gap-3">
@@ -73,10 +68,6 @@ function Navbar() {
               {isAuthenticated ? (
                 <ContenedorUsuario className="d-flex align-items-center gap-3">
                   <Bienvenida>Hola, {usuario.nombre}</Bienvenida>
-                 
-                  {usuario.nombre === "admin" && (
-                    <NavLinkAdmin to="/dashboard" className="nav-link">Dashboard</NavLinkAdmin>
-                  )}
                  
                   <BotonCerrarSesion onClick={manejarCerrarSesion} className="btn btn-outline-light btn-sm">
                     Cerrar Sesión
@@ -135,19 +126,6 @@ const NavLink = styled(Link)`
   &:hover {
     color: #075a55 !important;
     text-decoration: underline;
-  }
-`;
-
-// NavLink especial para admin
-const NavLinkAdmin = styled(Link)`
-  color: #073b3b !important;
-  text-decoration: none !important;
-  padding: 0.5rem 1rem;
-  font-weight: 600;
-
-  &:hover {
-    color: #ffe082 !important;
-    text-decoration: underline !important;
   }
 `;
 
